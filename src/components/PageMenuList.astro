@@ -1,0 +1,22 @@
+---
+import { pageHref } from "../lib/encyclopedia";
+import type { MenuEntry } from "../lib/encyclopedia";
+
+interface Props {
+  entries: MenuEntry[];
+  activePath: string;
+}
+
+const { entries, activePath } = Astro.props;
+---
+<ul class="page-menu__list">
+  {entries.map(({ title, path, draft, children }) => (
+    <li>
+      <a class="page-menu__link" href={pageHref(path)} aria-current={path === activePath ? "page" : undefined}>
+        <span>{title}</span>
+        {draft && <span class="draft-badge">Rascunho</span>}
+      </a>
+      {children.length > 0 && <Astro.self entries={children} activePath={activePath} />}
+    </li>
+  ))}
+</ul>

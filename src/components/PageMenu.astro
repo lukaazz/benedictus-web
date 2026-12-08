@@ -1,0 +1,39 @@
+---
+import PageMenuList from "./PageMenuList.astro";
+import type { MenuEntry } from "../lib/encyclopedia";
+
+interface Props {
+  root: MenuEntry;
+  activePath: string;
+}
+
+const { root, activePath } = Astro.props;
+---
+<details class="page-menu" data-page-menu>
+  <summary class="page-menu__tab" aria-controls="menu-pages">
+    <span class="page-menu__mark" aria-hidden="true"></span>
+    Menu
+  </summary>
+  <nav class="page-menu__panel" id="menu-pages" aria-label="Menu">
+    <PageMenuList entries={[root]} activePath={activePath} />
+  </nav>
+</details>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>("[data-page-menu]");
+
+  if (menu) {
+    const tab = menu.querySelector("summary");
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.open) {
+        menu.open = false;
+        tab?.focus();
+      }
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (menu.open && event.target instanceof Node && !menu.contains(event.target)) {
+        menu.open = false;
+      }
+    });
+  }
+</script>

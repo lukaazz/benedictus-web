@@ -1,0 +1,57 @@
+---
+import { render } from "astro:content";
+import ImageReveal from "../components/ImageReveal";
+import PageMenu from "../components/PageMenu.astro";
+import { artworkHref, loadWiki, pageHref } from "../lib/encyclopedia";
+import "@fontsource/cinzel/latin-600.css";
+import "@fontsource/cinzel/latin-700.css";
+import "@fontsource/source-serif-4/latin-400.css";
+import "@fontsource/source-serif-4/latin-600.css";
+import "../styles/site.css";
+
+export async function getStaticPaths() {
+  const { pages, menu } = await loadWiki();
+  return pages.map((page) => ({
+    params: { path: page.path || undefined },
+    props: { page, menu },
+  }));
+}
+
+const { page, menu } = Astro.props;
+const { title, draft, background } = page.entry.data;
+const { Content } = await render(page.entry);
+const image = background && artworkHref(background);
+const canonical = new URL(pageHref(page.path), Astro.site);
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#1b120e" />
+  </head>
+  <body>
+    <PageMenu root={menu} activePath={page.path} />
+    <main class:list={["stage", { "stage--atlas": !image }]} data-image-stage={image ? "" : undefined}>
+      {image && (
+        <div class="artwork" aria-hidden="true">
+          <img src={image} alt="" fetchpriority="high" />
+          <div class="artwork__veil"></div>
+        </div>
+      )}
+      <article class:list={["reading", { "reading--home": !page.path }]} aria-labelledby="page-title">
+        <header class="reading__header">
+          {page.parent && <a class="return-link" href={pageHref(page.parent.path)}>Voltar</a>}
+          <h1 id="page-title">{title}</h1>
+          <div class="reading__ornament" aria-hidden="true"><span></span></div>
+          {draft && <span class="draft-badge">Rascunho</span>}
+        </header>
+        <div class="prose"><Content /></div>
+      </article>
+      {image && <div class="reveal-runway" data-reveal-runway aria-hidden="true"></div>}
+      {image && <ImageReveal client:load />}
+    </main>
+  </body>
+</html>
